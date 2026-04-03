@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baku Stars MFC | Official Web</title>
+    <style>
+        :root {
+            --bg-blue: #001f3f;
+            --card-blue: #003366;
+            --gold: #FFD700;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: var(--bg-blue);
+            color: var(--white);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: linear-gradient(180deg, #000c17 0%, var(--bg-blue) 100%);
+            padding: 50px 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--gold);
+        }
+
+        header h1 { font-size: 40px; color: var(--gold); margin: 0; text-transform: uppercase; letter-spacing: 3px; }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+        /* Statistika */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: -30px;
+        }
+
+        .stat-card {
+            background: var(--card-blue);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            width: 25%;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .stat-card h2 { font-size: 30px; margin: 0; color: var(--gold); }
+        .stat-card p { font-size: 11px; margin: 5px 0 0; opacity: 0.7; text-transform: uppercase; }
+
+        /* Oyunlar */
+        .game-item {
+            background: var(--card-blue);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--gold);
+            transition: 0.3s;
+        }
+        .game-item:hover { transform: translateX(10px); }
+
+        .score-box { background: var(--gold); color: #000; padding: 10px 20px; border-radius: 8px; font-weight: 900; font-size: 22px; }
+
+        /* Sponsor */
+        .sponsor-banner {
+            background: linear-gradient(90deg, #FFD700, #ffae00);
+            color: #000;
+            padding: 60px 20px;
+            text-align: center;
+            border-radius: 20px;
+            margin: 50px 0;
+            box-shadow: 0 15px 30px rgba(255, 215, 0, 0.2);
+        }
+        .sponsor-banner h2 { font-size: 32px; margin: 0; font-weight: 900; }
+        .sponsor-btn { display: inline-block; margin-top: 20px; background: #000; color: #fff; padding: 15px 40px; text-decoration: none; border-radius: 50px; font-weight: bold; }
+
+        /* GİZLİ ADMİN PANELİ (⚙️ Ayarlar) */
+        .settings-icon {
+            display: block;
+            text-align: center;
+            font-size: 24px;
+            color: #002b55; /* Çox tünd mavi - gizli qalması üçün */
+            cursor: pointer;
+            margin: 40px auto;
+            transition: 0.3s;
+            width: 40px;
+        }
+        .settings-icon:hover { color: var(--gold); }
+
+        #admin-wrapper {
+            display: none;
+            background: #fff;
+            color: #333;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 20px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        .admin-input { width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #eee; border-radius: 10px; box-sizing: border-box; font-size: 16px; }
+        .admin-btn { background: var(--bg-blue); color: gold; border: none; padding: 18px; width: 100%; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; }
+
+        footer { text-align: center; padding: 60px 0; opacity: 0.3; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>BAKU STARS MFC</h1>
+    <p>Region Liqası '26 - Rəsmi Platforma</p>
+</header>
+
+<div class="container">
+    <div class="stats">
+        <div class="stat-card"><h2 id="total-games">0</h2><p>Oyun</p></div>
+        <div class="stat-card"><h2 id="total-wins">0</h2><p>Qələbə</p></div>
+        <div class="stat-card"><h2 id="total-losses">0</h2><p>Məğlubiyyət</p></div>
+    </div>
+
+    <div style="margin-top: 50px;" id="game-container">
+        <!-- Oyunlar bura gələcək -->
+    </div>
+
+    <div class="sponsor-banner">
+        <h2>REKLAM SAHƏSİ</h2>
+        <p>Baku Stars MFC ilə brendinizi zirvəyə daşıyın.</p>
+        <a href="https://instagram.com/bakustarsmfc2025" class="sponsor-btn">SPONSORLUQ ÜÇÜN YAZ</a>
+    </div>
+
+    <!-- GİZLİ AYARLAR İKONU -->
+    <div class="settings-icon" onclick="toggleAdmin()">⚙️</div>
+
+    <div id="admin-wrapper">
+        <div id="login-box">
+            <h2 style="text-align: center;">Sistemə Giriş</h2>
+            <input type="text" id="adm-u" class="admin-input" placeholder="İstifadəçi adı">
+            <input type="password" id="adm-p" class="admin-input" placeholder="Şifrə">
+            <button class="admin-btn" onclick="verifyAccess()">DAXİL OL</button>
+        </div>
+
+        <div id="control-box" style="display: none;">
+            <h2 style="text-align: center; color: #001f3f;">Oyun İdarəetməsi</h2>
+            <input type="text" id="opp-name" class="admin-input" placeholder="Rəqib (Məs: Qarabağ FK)">
+            <input type="text" id="game-date" class="admin-input" placeholder="Tarix (Məs: 28.05.2026)">
+            <input type="text" id="game-score" class="admin-input" placeholder="Hesab (Məs: 3-1)">
+            <select id="game-res" class="admin-input">
+                <option value="win">Qələbə</option>
+                <option value="draw">Heç-heçə</option>
+                <option value="loss">Məğlubiyyət</option>
+            </select>
+            <button class="admin-btn" onclick="saveGame()">OYUNU SAYTA ƏLAVƏ ET</button>
+            <button onclick="location.reload()" style="background:none; border:none; color:red; cursor:pointer; width:100%; margin-top:20px;">Çıxış Et</button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>Baku Stars MFC &copy; 2026 | Powered by Goal Xeber</p>
+</footer>
+
+<script>
+    // Şifrələnmiş Giriş Məlumatları (Base64)
+    const _0xU = "b2NhZ292"; // ocagov
+    const _0xP = "b2NhZ292MjQ2Iw=="; // ocagov246#
+
+    let localData = JSON.parse(localStorage.getItem('bs_mfc_secure_db')) || [];
+
+    function toggleAdmin() {
+        const wrap = document.getElementById('admin-wrapper');
+        wrap.style.display = (wrap.style.display === 'block') ? 'none' : 'block';
+        if(wrap.style.display === 'block') window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function verifyAccess() {
+        const u = btoa(document.getElementById('adm-u').value);
+        const p = btoa(document.getElementById('adm-p').value);
+
+        if(u === _0xU && p === _0xP) {
+            document.getElementById('login-box').style.display = 'none';
+            document.getElementById('control-box').style.display = 'block';
+        } else {
+            alert("Giriş rədd edildi!");
+        }
+    }
+
+    function saveGame() {
+        const opp = document.getElementById('opp-name').value;
+        const date = document.getElementById('game-date').value;
+        const score = document.getElementById('game-score').value;
+        const res = document.getElementById('game-res').value;
+
+        if(!opp || !date) return alert("Məlumatları tam doldur!");
+
+        localData.push({ opp, date, score, res });
+        localStorage.setItem('bs_mfc_secure_db', JSON.stringify(localData));
+        
+        document.getElementById('opp-name').value = "";
+        document.getElementById('game-date').value = "";
+        document.getElementById('game-score').value = "";
+        
+        updatePage();
+    }
+
+    function removeGame(index) {
+        if(confirm("Bu məlumatı silmək istəyirsiniz?")) {
+            localData.splice(index, 1);
+            localStorage.setItem('bs_mfc_secure_db', JSON.stringify(localData));
+            updatePage();
+        }
+    }
+
+    function updatePage() {
+        const container = document.getElementById('game-container');
+        container.innerHTML = "";
+        let w = 0, l = 0;
+
+        localData.forEach((item, index) => {
+            if(item.res === "win") w++;
+            if(item.res === "loss") l++;
+
+            container.innerHTML += `
+                <div class="game-item">
+                    <div>
+                        <small style="color:rgba(255,255,255,0.5)">${item.date}</small><br>
+                        <b style="font-size:18px;">BAKU STARS vs ${item.opp}</b>
+                    </div>
+                    <div style="display:flex; align-items:center;">
+                        <div class="score-box">${item.score}</div>
+                        <button onclick="removeGame(${index})" style="background:none; border:none; color:rgba(255,255,255,0.1); margin-left:10px; cursor:pointer;">X</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        document.getElementById('total-games').innerText = localData.length;
+        document.getElementById('total-wins').innerText = w;
+        document.getElementById('total-losses').innerText = l;
+    }
+
+    updatePage();
+</script>
+
+</body>
+</html>
